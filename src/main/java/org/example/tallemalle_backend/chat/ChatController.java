@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.tallemalle_backend.chat.model.Chat;
 import org.example.tallemalle_backend.chat.model.ChatDto;
 import org.example.tallemalle_backend.common.model.BaseResponse;
+import org.example.tallemalle_backend.common.model.BaseResponseStatus;
 import org.example.tallemalle_backend.upload.UploadService;
 import org.example.tallemalle_backend.upload.PresignedUploadDto;
 import org.example.tallemalle_backend.user.model.AuthUserDetails;
@@ -43,6 +44,11 @@ public class ChatController {
             @AuthenticationPrincipal AuthUserDetails user,
             @PathVariable Long recruitIdx
     ) {
+        if (user == null) {
+            // BaseResponseStatus에 정의된 권한/인증 관련 Enum을 넣어주세요. (이름은 프로젝트마다 다를 수 있습니다)
+            return ResponseEntity.status(401).body(BaseResponse.fail(BaseResponseStatus.JWT_INVALID));
+// 또는 BaseResponseStatus.UNAUTHORIZED_USER 등등..
+        }
         List<ChatDto.ListRes> dto = chatService.list(user, recruitIdx);
         return ResponseEntity.ok(BaseResponse.success(dto));
     }

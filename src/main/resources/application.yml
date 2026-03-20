@@ -8,10 +8,18 @@ project:
     
   payment:
     toss: ${TOSS_SECRET_KEY}
-    
+
   aes:
     key: ${AES_KEY}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health, info
+  endpoint:
+    prometheus:
+      enabled: true
 
 spring:
   application:
@@ -83,8 +91,8 @@ spring:
 
 logging:
   level:
-    org.hibernate.SQL: debug
-    org.springframework.security: debug
+    org.hibernate.SQL: info
+    org.springframework.security: info
     org.hibernate.orm.jdbc.bind: trace
 
 kakao:

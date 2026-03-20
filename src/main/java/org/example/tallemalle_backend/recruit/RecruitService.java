@@ -97,9 +97,9 @@ public class RecruitService {
         );
 
         // 방장이 방에 입장하려고 하는 경우
-        if(recruit.getOwner().getIdx().equals(realUser.getIdx())) {
-            throw new BaseException(BaseResponseStatus.ALREADY_JOINED);
-        }
+//        if(recruit.getOwner().getIdx().equals(realUser.getIdx())) {
+//            throw new BaseException(BaseResponseStatus.ALREADY_JOINED);
+//        }
 
         // 모집글 인원이 FULL인데 입장하려는 경우
         if(recruit.getStatus().equals(RecruitStatus.FULL) || recruit.getCurrentCapacity() >= recruit.getMaxCapacity()) {
@@ -107,18 +107,18 @@ public class RecruitService {
         }
 
         // 중복 참여 여부 확인
-        Optional<Participation> optParticipation = participationRepository.findByUserIdxAndRecruitIdx(realUser.getIdx(), recruit.getIdx());
-
-        if (optParticipation.isPresent()) {
-            Participation existingParticipation = optParticipation.get();
-            // 이미 참여 중이면 거절
-            if ("ACTIVE".equals(existingParticipation.getStatus())) {
-                return false;
-            } else {
-                // 과거에 나갔다가 다시 들어오는 경우 상태만 Update
-                existingParticipation.activate();
-            }
-        } else {
+//        Optional<Participation> optParticipation = participationRepository.findByUserIdxAndRecruitIdx(realUser.getIdx(), recruit.getIdx());
+//
+//        if (optParticipation.isPresent()) {
+//            Participation existingParticipation = optParticipation.get();
+//            // 이미 참여 중이면 거절
+//            if ("ACTIVE".equals(existingParticipation.getStatus())) {
+//                return false;
+//            } else {
+//                // 과거에 나갔다가 다시 들어오는 경우 상태만 Update
+//                existingParticipation.activate();
+//            }
+//        } else {
             // 아예 처음 참여하는 경우 새로 만들어서 저장
             Participation newParticipation = Participation.builder()
                     .user(realUser)
@@ -127,7 +127,7 @@ public class RecruitService {
                     .build();
 
             participationRepository.save(newParticipation);
-        }
+//        }
 
         realUser.changeToJoined();
 

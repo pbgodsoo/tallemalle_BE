@@ -40,59 +40,66 @@ public class JwtFilter extends OncePerRequestFilter {
     // 핵심 로직, 실제 인증 처리 로직, SecurityContext에 유저 정보 저장
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        String token = resolveToken(request);
+
+        if (token != null) {
+            try {
+                // JWT에서 정보 꺼내기
+                Long idx = jwtUtil.getUserIdx(token);
+                String email = jwtUtil.getEmail(token);
+                String name = jwtUtil.getName(token);
+                String nickname = jwtUtil.getNickname(token);
+                String role = jwtUtil.getRole(token);
+                UserStatus status = jwtUtil.getStatus(token);
+
+                System.out.println("--- [JwtFilter] Auth Success: " + email + " (" + role + ")");
+
+                Object principal;
+                if ("DRIVER".equals(role)) {
+                    principal = AuthDriverDetails.builder().idx(idx).email(email).role(role).build();
+                } else {
+                    principal = AuthUserDetails.builder().idx(idx).email(email).name(name).nickname(nickname).role(role).status(status).build();
+                }
+
+                Authentication authentication = new UsernamePasswordAuthenticationToken(principal, null, List.of(new SimpleGrantedAuthority(role)));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch (Exception e) {
+                System.err.println("--- [JwtFilter] JWT Parsing Error: " + e.getMessage());
+            }
+        }
+
+        filterChain.doFilter(request, response);
+    }
+
+    private String resolveToken(HttpServletRequest request) {
+        // 1. Authorization 헤더 확인 (Bearer ...)
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            System.out.println("--- [JwtFilter] Found token in Authorization header");
+            return authHeader.substring(7);
+        }
+
+        // 2. 쿠키 확인 (ATOKEN)
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
-                // ATOKEN 쿠키 찾기
                 if (cookie.getName().equals("ATOKEN")) {
-
-                    // JWT에서 정보 꺼내기
-                    Long idx = jwtUtil.getUserIdx(cookie.getValue());
-                    String email = jwtUtil.getEmail(cookie.getValue());
-                    String name = jwtUtil.getName(cookie.getValue());
-                    String nickname = jwtUtil.getNickname(cookie.getValue());
-                    String role = jwtUtil.getRole(cookie.getValue());
-                    UserStatus status = jwtUtil.getStatus(cookie.getValue());
-
-                    // 권한(role)에 따라 Principal 객체를 다르게 생성
-                    Object principal;
-                    if ("DRIVER".equals(role)) {
-                        principal = AuthDriverDetails.builder()
-                                .idx(idx)
-                                .email(email)
-                                .role(role)
-                                .build();
-                    } else {
-                        principal = AuthUserDetails.builder()
-                                .idx(idx)
-                                .email(email)
-                                .name(name)
-                                .nickname(nickname)
-                                .role(role)
-                                .status(status)
-                                .build();
-                    }
-
-//                    AuthUserDetails user = AuthUserDetails.builder()
-//                            .idx(idx)
-//                            .email(email)
-//                            .name(name)
-//                            .nickname(nickname)
-//                            .role(role)
-//                            .status(status)
-//                            .build();
-
-                    // principal 객체를 넘겨줄 때 role에 맞는 GrantedAuthority를 부여
-                    Authentication authentication = new UsernamePasswordAuthenticationToken(
-                            principal,
-                            null,
-                            List.of(new SimpleGrantedAuthority(role))
-                    );
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    System.out.println("--- [JwtFilter] Found token in Cookies");
+                    return cookie.getValue();
                 }
             }
         }
 
-        // 다음 필터로 넘기기
-        filterChain.doFilter(request, response);
+        // 3. Cookie 헤더에서 직접 추출 (nGrinder 대비)
+        String cookieHeader = request.getHeader("Cookie");
+        if (cookieHeader != null && cookieHeader.contains("ATOKEN=")) {
+            System.out.println("--- [JwtFilter] Found token in raw Cookie header");
+            int start = cookieHeader.indexOf("ATOKEN=") + 7;
+            int end = cookieHeader.indexOf(";", start);
+            if (end == -1) end = cookieHeader.length();
+            return cookieHeader.substring(start, end);
+        }
+
+        System.out.println("--- [JwtFilter] No token found in request: " + request.getRequestURI());
+        return null;
     }
 }
