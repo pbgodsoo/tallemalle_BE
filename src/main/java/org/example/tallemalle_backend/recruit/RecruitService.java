@@ -65,7 +65,11 @@ public class RecruitService {
 
     // TODO: Slice로 페이징 처리 필요
     public List<RecruitDto.ListRes> list() {
-        List<Recruit> recruitList = recruitRepository.findAll();
+        // 기존 N+1 문제 코드
+//        List<Recruit> recruitList = recruitRepository.findAll();
+
+        // Fetch Join이 적용된 코드
+        List<Recruit> recruitList = recruitRepository.findAllWithFetchJoin();
         return recruitList.stream().filter(r -> r.getStatus() != RecruitStatus.END).map(RecruitDto.ListRes::from).toList();
     }
 
