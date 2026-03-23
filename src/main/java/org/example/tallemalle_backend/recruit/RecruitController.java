@@ -2,13 +2,16 @@ package org.example.tallemalle_backend.recruit;
 
 import lombok.RequiredArgsConstructor;
 import org.example.tallemalle_backend.common.model.BaseResponse;
-import org.example.tallemalle_backend.recruit.model.Recruit;
 import org.example.tallemalle_backend.recruit.model.RecruitDto;
 import org.example.tallemalle_backend.user.model.AuthUserDetails;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 @RequestMapping("/recruit")
@@ -34,9 +37,10 @@ public class RecruitController {
     @GetMapping("/search")
     public ResponseEntity search(
             @RequestParam Double swLat, @RequestParam Double swLng,
-            @RequestParam Double neLat, @RequestParam Double neLng
-    ) {
-        List<RecruitDto.ListRes> result = recruitService.search(swLat, swLng, neLat, neLng);
+            @RequestParam Double neLat, @RequestParam Double neLng,
+            @PageableDefault(size = 50, sort = "departureTime", direction = Sort.Direction.ASC) Pageable pageable) {
+
+        Slice<RecruitDto.ListRes> result = recruitService.search(swLat, swLng, neLat, neLng, pageable);
         return ResponseEntity.ok(BaseResponse.success(result));
     }
 
