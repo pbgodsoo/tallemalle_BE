@@ -90,10 +90,13 @@ public class RecruitService {
     // TODO: 예외 처리
     @Transactional
     public boolean join(AuthUserDetails user, Long recruitIdx) {
-        // 모집글 찾아오기 TODO: 비관적 락
-        Recruit recruit = recruitRepository.findById(recruitIdx).orElseThrow(
+        Recruit recruit = recruitRepository.findByIdWithPessimisticLock(recruitIdx).orElseThrow(
                 () -> new BaseException(BaseResponseStatus.NOT_FOUND_DATA)
         );
+
+        if (recruit.getCurrentCapacity() >= recruit.getMaxCapacity()) {
+            throw new BaseException(BaseResponseStatus.RECRUIT_FULL);
+        }
 
         // 모집에 참여하고 싶은 유저 조회
         User realUser = userRepository.findById(user.getIdx()).orElseThrow(
