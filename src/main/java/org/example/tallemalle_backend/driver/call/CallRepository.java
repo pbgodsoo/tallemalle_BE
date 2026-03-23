@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CallRepository extends JpaRepository<Call, Long> {
-    @Query("SELECT c FROM Call c WHERE c.status IN :statuses")
+    // Refactor : recruit는 ListRes에서 idx 조회 시 LAZY N+1 방지
+    @Query("SELECT DISTINCT c FROM Call c LEFT JOIN FETCH c.recruit WHERE c.status IN :statuses")
     List<Call> findByStatusIn(@Param("statuses") List<CallStatus> statuses);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
