@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CallRepository extends JpaRepository<Call, Long> {
-    // Refactor : recruit는 ListRes에서 idx 조회 시 LAZY N+1 방지
+    // Refactor : recruitIdx·departureTime 접근 — JOIN FETCH로 recruit 한 번에 로드
     @Query("SELECT DISTINCT c FROM Call c LEFT JOIN FETCH c.recruit WHERE c.status IN :statuses")
     List<Call> findByStatusIn(@Param("statuses") List<CallStatus> statuses);
 
