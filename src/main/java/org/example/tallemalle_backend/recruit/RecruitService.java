@@ -84,7 +84,8 @@ public class RecruitService {
 
     public Slice<RecruitDto.ListRes> search(Double swLat, Double swLng, Double neLat, Double neLng, Pageable pageable) {
         // 1. DB 레벨에서 status 필터링 및 지정된 개수(예: 50개)만 조회
-        Slice<Recruit> recruitSlice = recruitRepository.findActiveRecruitsInBounds(swLat, swLng, neLat, neLng, pageable);
+        Slice<Recruit> recruitSlice = recruitRepository.findActiveRecruitsInBounds(
+                swLat, swLng, neLat, neLng, RecruitStatus.END, pageable);
 
         // 2. 불필요한 Java Stream filter 연산 제거, 바로 DTO로 매핑 후 반환
         return recruitSlice.map(RecruitDto.ListRes::from);
