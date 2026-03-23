@@ -42,14 +42,16 @@ public class ChatController {
     @GetMapping("/{recruitIdx}/messages")
     public ResponseEntity list(
             @AuthenticationPrincipal AuthUserDetails user,
-            @PathVariable Long recruitIdx
+            @PathVariable Long recruitIdx,
+            @RequestParam(required = false) Long before,
+            @RequestParam(defaultValue = "30") Integer size
     ) {
         if (user == null) {
             // BaseResponseStatus에 정의된 권한/인증 관련 Enum을 넣어주세요. (이름은 프로젝트마다 다를 수 있습니다)
             return ResponseEntity.status(401).body(BaseResponse.fail(BaseResponseStatus.JWT_INVALID));
 // 또는 BaseResponseStatus.UNAUTHORIZED_USER 등등..
         }
-        List<ChatDto.ListRes> dto = chatService.list(user, recruitIdx);
+        List<ChatDto.ListRes> dto = chatService.list(user, recruitIdx, before, size);
         return ResponseEntity.ok(BaseResponse.success(dto));
     }
 
