@@ -2,6 +2,7 @@ package org.example.tallemalle_backend.recruit;
 
 import jakarta.persistence.LockModeType;
 import org.example.tallemalle_backend.recruit.model.Recruit;
+import org.example.tallemalle_backend.recruit.model.RecruitStatus;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -15,15 +16,16 @@ import java.util.Optional;
 
 public interface RecruitRepository extends JpaRepository<Recruit, Long> {
     @Query("SELECT r FROM Recruit r " +
-            "JOIN FETCH r.owner " +
+            "JOIN FETCH r.owner " + // 1:1 관계인 owner는 유지 (페이징 가능)
             "WHERE r.startLat BETWEEN :swLat AND :neLat " +
             "AND r.startLng BETWEEN :swLng AND :neLng " +
-            "AND r.status != 'END'")
+            "AND r.status != :status")
     Slice<Recruit> findActiveRecruitsInBounds(
             @Param("swLat") Double swLat,
             @Param("swLng") Double swLng,
             @Param("neLat") Double neLat,
             @Param("neLng") Double neLng,
+            @Param("status") RecruitStatus status, // 이 파라미터가 명시되어 있어야 합니다.
             Pageable pageable);
 
     // 시간 다 되고 인원이 꽉 찬 방 찾기 (FULL 상태이면서 출발 시간이 현재 이전)
