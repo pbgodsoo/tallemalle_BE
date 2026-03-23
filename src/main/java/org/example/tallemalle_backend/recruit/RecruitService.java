@@ -14,11 +14,12 @@ import org.example.tallemalle_backend.user.UserRepository;
 import org.example.tallemalle_backend.user.model.AuthUserDetails;
 import org.example.tallemalle_backend.user.model.User;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -81,10 +82,12 @@ public class RecruitService {
         return RecruitDto.DetailRes.from(recruit);
     }
 
-    // TODO: Slice로 페이징 처리 필요
-    public List<RecruitDto.ListRes> search(Double swLat, Double swLng, Double neLat, Double neLng) {
-        List<Recruit> recruitList = recruitRepository.findRecruitsInBounds(swLat, swLng, neLat, neLng);
-        return recruitList.stream().filter(r -> r.getStatus() != RecruitStatus.END).map(RecruitDto.ListRes::from).toList();
+    public Slice<RecruitDto.ListRes> search(Double swLat, Double swLng, Double neLat, Double neLng, Pageable pageable) {
+        // 1. DB 레벨에서 status 필터링 및 지정된 개수(예: 50개)만 조회
+        Slice<Recruit> recruitSlice = recruitRepository.findActiveRecruitsInBounds(swLat, swLng, neLat, neLng, pageable);
+
+        // 2. 불필요한 Java Stream filter 연산 제거, 바로 DTO로 매핑 후 반환
+        return recruitSlice.map(RecruitDto.ListRes::from);
     }
 
     // TODO: 예외 처리
