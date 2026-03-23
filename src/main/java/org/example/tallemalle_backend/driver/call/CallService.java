@@ -81,9 +81,10 @@ public class CallService {
             if (participation.isActive()) {
                 notificationService.createNotification(
                         participation.getUser(),
-                        "matching",
+                        "driver_assigned",
                         "운행 확정",
-                        notificationContents
+                        notificationContents,
+                        recruit.getIdx()
                 );
             }
         }
@@ -108,9 +109,10 @@ public class CallService {
             if (participation.isActive()) {
                 notificationService.createNotification(
                         participation.getUser(),
-                        "matching",
+                        "ride_started",
                         "운행 시작",
-                        notificationContents
+                        notificationContents,
+                        recruit.getIdx()
                 );
             }
         }
@@ -136,9 +138,10 @@ public class CallService {
             if (participation.isActive()) {
                 notificationService.createNotification(
                         participation.getUser(),
-                        "matching",
+                        "ride_completed",
                         "운행 종료",
-                        notificationContents
+                        notificationContents,
+                        recruit.getIdx()
                 );
             }
         }

@@ -50,9 +50,10 @@ public class RecruitEventListener {
         participationRepository.findAllByRecruit_IdxAndStatus(event.getRecruitIdx(), ParticipationStatus.ACTIVE).stream()
                 .forEach(p -> notificationService.createNotification(
                         p.getUser(),
-                        "matching",
+                        "recruit_full",
                         "모집 확정",
-                        notificationContents
+                        notificationContents,
+                        event.getRecruitIdx()
                 ));
     }
 

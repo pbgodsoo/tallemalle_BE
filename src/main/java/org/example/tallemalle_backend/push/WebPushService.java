@@ -80,4 +80,37 @@ public class WebPushService {
             log.warn("푸시 전송 처리 실패: recruitId={}, reason={}", recruitId, e.getMessage());
         }
     }
+
+    /** 모집/운행 알림 — 해당 유저의 구독으로만 전송 */
+    public void notifyMatching(Long userIdx, Long recruitIdx, String title, String contents) {
+        try {
+            List<PushSubscription> subscriptions = pushSubscriptionRepository.findAllByUser_IdxIn(List.of(userIdx));
+            if (subscriptions.isEmpty()) {
+                return;
+            }
+
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "title", title,
+                    "body", contents,
+                    "recruitId", recruitIdx
+            ));
+
+            PushService pushService = new PushService(publicKey, privateKey, "mailto:admin@tallemalle.local");
+            for (PushSubscription sub : subscriptions) {
+                try {
+                    Notification notification = new Notification(
+                            sub.getEndpoint(),
+                            sub.getP256dh(),
+                            sub.getAuth(),
+                            payload
+                    );
+                    pushService.send(notification);
+                } catch (Exception ex) {
+                    log.warn("푸시 전송 실패: endpoint={}, reason={}", sub.getEndpoint(), ex.getMessage());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("매칭 알림 푸시 처리 실패: userIdx={}, recruitIdx={}, reason={}", userIdx, recruitIdx, e.getMessage());
+        }
+    }
 }
