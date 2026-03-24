@@ -43,7 +43,7 @@ public class Aes256 {
             System.arraycopy(iv, 0, ivAndEncrypted, 0, iv.length);
             System.arraycopy(encrypted, 0, ivAndEncrypted, iv.length, encrypted.length);
 
-            return Base64.getEncoder().encodeToString(ivAndEncrypted);
+            return Base64.getUrlEncoder().encodeToString(ivAndEncrypted);
         } catch (Exception e) {
             throw new RuntimeException("Encryption error", e);
         }
@@ -51,7 +51,7 @@ public class Aes256 {
 
     public static byte[] decrypt(byte[] encryptedData) {
         try {
-            byte[] decoded = Base64.getDecoder().decode(encryptedData);
+            byte[] decoded = Base64.getUrlDecoder().decode(encryptedData);
 
             // 앞 16 bytes = IV, 나머지 = 암호문
             byte[] iv = Arrays.copyOfRange(decoded, 0, 16);
