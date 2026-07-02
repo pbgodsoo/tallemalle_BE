@@ -46,8 +46,27 @@ services:
     networks:
       - tallemalle-elk
 
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.15.3
+    container_name: tallemalle-filebeat
+    user: root
+    command: ["--strict.perms=false"]
+    volumes:
+      - ./elk/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/var/log/tallemalle:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - tallemalle-filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kibana:
+        condition: service_started
+    networks:
+      - tallemalle-elk
+
 volumes:
   tallemalle-es-data:
+  tallemalle-filebeat-data:
 
 networks:
   tallemalle-elk:
