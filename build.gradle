@@ -70,6 +70,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
+    // ELK JSON 로그 출력
+    implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
+
     // driver: 카카오 경로 API 응답 캐시
     implementation 'com.github.ben-manes.caffeine:caffeine'
 }
