@@ -46,3 +46,7 @@ env
 local_deploy.sh
 
 keystore.p12
+
+# Local logs
+logs/
+*.log

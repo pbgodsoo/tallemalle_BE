@@ -1,0 +1,39 @@
+filebeat.inputs:
+  - type: filestream
+    id: tallemalle-backend-json-logs
+    enabled: true
+    paths:
+      - /var/log/tallemalle/*.log
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          overwrite_keys: true
+    fields_under_root: true
+    fields:
+      app: tallemalle-backend
+      env: local
+      log_type: application
+
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  - add_docker_metadata: ~
+  - add_fields:
+      target: event
+      fields:
+        dataset: tallemalle.backend
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "tallemalle-backend-logs-%{+yyyy.MM.dd}"
+
+setup.ilm.enabled: false
+setup.template.name: "tallemalle-backend-logs"
+setup.template.pattern: "tallemalle-backend-logs-*"
+
+setup.kibana:
+  host: "http://kibana:5601"
+
+logging.level: info
+logging.to_files: false
